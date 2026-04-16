@@ -1,0 +1,35 @@
+# Mobile IoT Nodes - Random Waypoint Model
+# Baseline comparison mobility model
+
+environment:
+  n_drones: 5
+  n_nodes: 30
+  bounds: [500, 500, 200]
+  max_steps: 500
+  packet_ttl: 100
+  
+  # Physics models
+  enable_communication_failures: false
+  enable_realistic_energy: false
+  
+  # Mobility (ENABLED)
+  enable_mobility: true
+  mobility_model: "random-waypoint"
+  
+  # Random Waypoint parameters
+  mobility_params:
+    min_speed: 0.5           # m/s
+    max_speed: 2.0           # m/s
+    pause_time: 0.0          # No pause at waypoints
+
+training:
+  algorithm: mappo
+  total_timesteps: 2000000
+  learning_rate: 3.0e-4
+  n_steps: 2048
+  batch_size: 64
+  
+experiment:
+  name: "v6_mobile_random_waypoint"
+  seed: 42
+  log_dir: "models/v6_experiments/mobile_rwp"

@@ -1,0 +1,29 @@
+# Static Baseline Configuration (V4-equivalent)
+# Compare against mobile scenarios
+
+environment:
+  n_drones: 5
+  n_nodes: 30
+  bounds: [500, 500, 200]
+  max_steps: 500
+  packet_ttl: 100
+  
+  # Physics models
+  enable_communication_failures: false  # base comms
+  enable_realistic_energy: false        # base energy
+  
+  # Mobility (DISABLED for baseline)
+  enable_mobility: false
+  mobility_model: null
+
+training:
+  algorithm: mappo
+  total_timesteps: 2000000
+  learning_rate: 3.0e-4
+  n_steps: 2048
+  batch_size: 64
+  
+experiment:
+  name: "v6_static_baseline"
+  seed: 42
+  log_dir: "models/v6_experiments/static_baseline"

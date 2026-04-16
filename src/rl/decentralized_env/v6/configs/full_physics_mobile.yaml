@@ -1,0 +1,37 @@
+# Full Physics + Mobile Nodes (Hardest Configuration)
+# SINR communication + Rotary wing energy + Gauss-Markov mobility
+
+environment:
+  n_drones: 5
+  n_nodes: 30
+  bounds: [500, 500, 200]
+  max_steps: 500
+  packet_ttl: 100
+  
+  # Physics models (ALL ENABLED)
+  enable_communication_failures: true   # SINR with Rayleigh fading
+  enable_realistic_energy: true         # Rotary-wing UAV energy (Zeng et al.)
+  
+  # Mobility (ENABLED)
+  enable_mobility: true
+  mobility_model: "gauss-markov"
+  
+  # Gauss-Markov parameters
+  mobility_params:
+    alpha: 0.75
+    mean_speed: 1.0
+    max_speed: 2.0
+    sigma: 0.5
+
+training:
+  algorithm: mappo
+  total_timesteps: 5000000   # Longer training for harder problem
+  learning_rate: 1.0e-4      # Lower LR for stability
+  n_steps: 4096              # Longer rollouts
+  batch_size: 128            # Larger batches
+  ent_coef: 0.05             # More exploration
+  
+experiment:
+  name: "v6_full_physics_mobile"
+  seed: 42
+  log_dir: "models/v6_experiments/full_physics_mobile"

@@ -1,0 +1,36 @@
+# Mobile IoT Nodes - Gauss-Markov Model
+# Research-quality mobility with memory-based dynamics
+
+environment:
+  n_drones: 5
+  n_nodes: 30
+  bounds: [500, 500, 200]
+  max_steps: 500
+  packet_ttl: 100
+  
+  # Physics models
+  enable_communication_failures: false  # base comms (can change to true for full physics)
+  enable_realistic_energy: false        # base energy (can change to true for full physics)
+  
+  # Mobility (ENABLED)
+  enable_mobility: true
+  mobility_model: "gauss-markov"
+  
+  # Gauss-Markov parameters
+  mobility_params:
+    alpha: 0.75              # Memory coefficient (user requested 0.75-0.8)
+    mean_speed: 1.0          # m/s (walking pace)
+    max_speed: 2.0           # m/s (hard constraint)
+    sigma: 0.5               # Velocity variance
+
+training:
+  algorithm: mappo
+  total_timesteps: 2000000   # Same as static for fair comparison
+  learning_rate: 3.0e-4
+  n_steps: 2048
+  batch_size: 64
+  
+experiment:
+  name: "v6_mobile_gauss_markov"
+  seed: 42
+  log_dir: "models/v6_experiments/mobile_gauss_markov"

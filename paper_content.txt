@@ -1,0 +1,466 @@
+                                                                                                                                      Information Loss Minimization in FANET-Aided
+                                                                                                                                       Rechargeable IoT Networks Using Q-Learning
+                                                                                                                                                                             Aditya Singh, Yash Dixit and Rajesh M. Hegde
+                                                                                                                                                                                 Indian Institute of Technology Kanpur, India.
+                                                                                                                                                                                 Email: {singhadi, yashdxt, rhegde}@iitk.ac.in
+2023 National Conference on Communications (NCC) | 978-1-6654-5625-8/23/$31.00 ©2023 IEEE | DOI: 10.1109/NCC56989.2023.10067958
+
+
+
+
+                                                                                                                                     Abstract—The evolution of the Internet of Things (IoT) net-               tion. The limited onboard memory of IoT nodes can be freed
+                                                                                                                                  works has witnessed tremendous growth in the sensing and                     by multi-hop data communication [3]. However, it could lead
+                                                                                                                                  monitoring of different environmental activities. As a result,               to non-uniform energy usage over the IoT network, thereby
+                                                                                                                                  an immense amount of data is processed by low-powered IoT
+                                                                                                                                  nodes. Moreover, the limited onboard storage on these IoT                    creating energy holes in the network [4]. Another way to
+                                                                                                                                  nodes can result in the loss of valuable information. Recently,              maintain sufficient memory in IoT nodes is to offload their
+                                                                                                                                  Unmanned Aerial Vehicles (UAVs) have been utilized as efficient              data to the mobile data transmitters. Recently, there has been
+                                                                                                                                  relaying units for data transmission in IoT networks. A swarm                a tremendous advancement in the usage of Unmanned Aerial
+                                                                                                                                  of such UAVs, commonly known as Flying Adhoc Networks                        Vehicles (UAVs) for both data aggregation [5] and wireless
+                                                                                                                                  (FANETs), is capable of real-time data accumulation and com-
+                                                                                                                                  munication in several IoT applications like remote healthcare,               power transfer [6]. It must be noted that an autonomous collab-
+                                                                                                                                  crowd surveillance, etc. However, the selection of relay UAVs in             oration of UAVs, commonly known as Flying Adhoc NETwork
+                                                                                                                                  FANETs is a challenging issue in FANET-aided data aggregation                (FANET), could efficiently handle the task of accumulating
+                                                                                                                                  in rechargeable IoT networks. In this regard, the design of                  data packets from the IoT nodes, and transmitting it to remote
+                                                                                                                                  efficient data routing strategies in FANETs for improving the                base station through a series of relay UAVs [7].
+                                                                                                                                  quality of services in these IoT networks is crucial. Adhering to
+                                                                                                                                  the primary objective of this work, a mathematical problem to                   The primary objective of FANET-assisted data collection
+                                                                                                                                  jointly minimize the total energy consumed and total information             in IoT networks is to ensure that the collected data packets
+                                                                                                                                  loss in the IoT network is first formulated. Subsequently, a                 should be delivered to the base station with a minimal delay.
+                                                                                                                                  Markov Decision Process (MDP) is developed to illustrate this                Moreover, an energy-efficient route should be used for data
+                                                                                                                                  objective in IoT networks. Moreover, we propose a robust Q-                  relay between the source and the base station. Also, a delay
+                                                                                                                                  Learning-based Data Forwarding Scheme (QDFS) to generate
+                                                                                                                                  a reliable data relaying route between source and destination.               in receiving a data packet could result in the loss of valuable
+                                                                                                                                  A multi-parameter reward function is utilized for a systematic               information. However, memory and power-related constraints
+                                                                                                                                  selection of relay UAVs. It is observed that QDFS improves                   of IoT nodes and the mobile nature of the FANET introduce
+                                                                                                                                  the decision-making capabilities of the RL agent, resulting in               uncertainty in the IoT network. This creates significant dif-
+                                                                                                                                  a suitable choice of reliable relay UAVs, thereby outperforming              ficulty in developing data routing schemes. Therefore, under
+                                                                                                                                  other routing algorithms. The simulation results motivate the
+                                                                                                                                  usage of QDFS in FANET-aided self-sustaining IoT networks.                   the stochastic behavior of the IoT networks, several powerful
+                                                                                                                                                                                                               algorithms from Reinforcement Learning (RL) framework can
+                                                                                                                                    Index Terms—FANET, Multi-objective routing, Q-learning,                    play a crucial role in identifying energy-efficient paths between
+                                                                                                                                  Unmanned Aerial vehicles, Wireless Power Transfer                            source and destination for routing the data packets. In this re-
+                                                                                                                                                                                                               gard, the authors in [8] developed a multi-objective QL-based
+                                                                                                                                                        I. I NTRODUCTION
+                                                                                                                                                                                                               routing algorithm to minimize the network’s delay and energy
+                                                                                                                                     Internet of Things (IoT) can be described as the smart and                consumption. The network’s joint contribution of data trans-
+                                                                                                                                  collaborative functioning of different communicating devices                 mission delay and energy optimization was used to identify
+                                                                                                                                  like sensors and actuators over the existing internet [1]. The               subsequent relay UAVs. However, they did not consider the ef-
+                                                                                                                                  IoT nodes sense and monitor crucial activities. Subsequently,                fect of velocity and flying altitude of the relay UAVs over data
+                                                                                                                                  the processed data is transmitted to the destination to liberate             forwarding. Moreover, another QL-based data routing scheme
+                                                                                                                                  the limited onboard storage. Moreover, the rapid proliferation               has been proposed in [9]. This scheme uses two-hop neighbor
+                                                                                                                                  of these IoT networks has witnessed a massive escalation in                  information for generating the q-values for the (state, action)
+                                                                                                                                  data generation. Thus, developing efficient and reliable data                pair. However, there was no constraint on the velocity of the
+                                                                                                                                  forwarding schemes is crucial to enjoy the services of various               relay UAVs. This would lead to the disappearance of the relay
+                                                                                                                                  IoT applications like remote surveillance and sensing [2].                   UAVs from the line of sight (LoS) range, thereby leading
+                                                                                                                                  A. Motivation and Contribution                                               to loss of information in the IoT network. In this work, a
+                                                                                                                                    Repetitive data aggregation is essential at the IoT nodes to               robust RL algorithm is developed for energy-efficient routing
+                                                                                                                                  ensure memory availability for processing relevant informa-                  of data packets in FANET-assisted rechargeable IoT networks.
+                                                                                                                                                                                                               The proposed algorithm is developed over the conventional
+                                                                                                                                    This work was supported by TCS Research Scholarship Program under          Q-Learning approach to allocate intelligence to the UAVs for
+                                                                                                                                  project TCS/EE/2011191O.                                                     making crucial decisions in data forwarding. This work’s main
+
+
+
+
+                                                                                                                                       Authorized licensed use limited to: UNIVERSITY COLLEGE CORK. Downloaded on May 21,2025 at 10:54:36 UTC from IEEE Xplore. Restrictions apply.
+                                                                       U                                    The acquired data will then be transmitted to the remote base
+                                               Relay                                                         station using a series of relay UAVs. It must be noted that
+                                               UAV
+                                                                                  Data For
+                                                                                          warding            the altitude of the UAVs is not fixed. It is computed using
+                                                                          h                                 the energy-efficient optimal UAV-altitude scheme discussed in
+                                  U
+                                                                                               Remote        [10]. Also, any arbitrary source UAV collecting data from a
+  uj(t) = (xuj(t), yuj(t), hj)               IoT-Node                                         Base Station
+                                           (High Memory)                                                     group of IoT nodes can be used as a relay UAV by another
+                                      h                          R
+                                                                               UAV Coverage                  source UAV. The total time for collection and relay of the
+                                                                                  Region
+                                 R                          IoT-Node
+                                                                                                             data can be divided into small timeslots of equal duration of
+  IoT-Network                                              (Low Memory)
+                                                                                                             t seconds. During each timeslot, the UAVs will be considered
+   Fig. 1: FANET-aided data forwarding in IoT Networks.                                                      static in nature. Hence, for a given timeslot, the network
+                                                                                                             topology for the FANET can be defined as a time-dependent
+                                                                                                             undirected graph G(t) as G(t) = (V(t), E(t)). V(t) consists
+objective is to minimize the total energy consumption (of the                                                of a set of all UAVs, ui ∈ U t , used for data collection and
+UAVs) and total information loss in the IoT network. This                                                    forwarding to the base station. E(t) represents the network
+could improve the IoT network’s quality of Service (QoS)                                                     edges of the undirected graph G(t). The flying nature of UAV
+parameters, like data latency and available memory for sensing                                               results in a continuous coordinate system and is indicated as
+and computational works. Moreover, efficiently utilizing UAV                                                 ui (t) = (xui (t) ; yui (t) ; hi ). For a given timeslot, the distance
+energy could also improve the operational lifetime of the IoT                                                between the two UAVs (ui , uj ) can be defined as
+nodes through energy harvesting. The main contributions of                                                             q
+this work are enumerated below.                                                                              dij (t) = (xui (t) − xuj (t) )2 + (yui (t) − yuj (t) )2 + (hi − hj )2
+  1) We first formulate an optimization problem for joint                                                                                                                       (1)
+     minimization of total energy consumed (by the UAV) and                                                     Moreover, intermediate UAVs assist in the relay of accu-
+     the total information loss in the IoT network. The problem                                              mulated data from the source UAV to the remote base station.
+     is constrained to both location and residual energy of the                                              The equation governing the connectivity of two UAVs can be
+     relay UAVs in the IoT network.                                                                          expressed as
+  2) Subsequently, the formulated optimization problem is                                                                                    (
+                                                                                                                                                1;     if dij (t) ≤ Rt
+     then modified into a Markov Decision Process (MDP).                                                                   e(ui , uj ) =                                        (2)
+     Moreover, a Q-learning-based data forwarding scheme                                                                                        0;     otherwise
+     (QDFS) is also proposed for identifying the most suitable                                                  where, e(ui , uj ) = 1 indicates the connectivity between the
+     route to relay the data packets from the source to the base                                             (ui , uj ) UAV-pair. Similarly, e(ui , uj ) = 0 stamps absence
+     station.                                                                                                of UAV-pair connectivity. It must be noted that for a given
+  3) Moreover, to evaluate the merit of the proposed RL                                                      timeslot, the connectivity pattern between the UAVs forms
+     algorithm, we compare the net discounted rewards gained                                                 E(t), given by e(ui , uj ) ∈ E(t). Moreover, Rt is every UAV’s
+     by the RL agent (here, the source UAV) with other RL                                                    line of sight (LOS) transmission range. An example illustration
+     algorithms for data routing in IoT networks. We have also                                               of the FANET-assisted data forwarding in an IoT network is
+     done an analysis to compute the number of data packets                                                  presented in Figure 1.
+     successfully received at the base station.
+   The rest of the paper is organised as follows. The system                                                 B. Problem Formulation
+model and problem formulation are presented in Section II.                                                      All the UAVs in the FANET cooperate to accumulate
+The proposed Q-Learning-based data forwarding scheme is                                                      and transmit the information processed by the IoT nodes.
+presented in Section III. The performance of the proposed RL                                                 Moreover, they also act as efficient RF-energy transmitters
+algorithm is evaluated in Section IV. Finally, the conclusion                                                to ensure smooth RF-energy harvesting in the IoT nodes.
+and future scope of this work is presented in Section V.                                                     The primary objective of this work is to jointly minimize
+                                                                                                             the total energy consumed (by UAVs) and information loss in
+     II. S YSTEM M ODEL AND P ROBLEM F ORMULATION                                                            the IoT network. The total energy consumed in the network,
+A. System Model                                                                                              EC total , is the sum of energy consumed in UAV mobility,
+                                                                                                             data relay, and RF-energy harvesting. It must be noted that
+   We consider an IoT network wherein IoT nodes are dis-                                                     the amount of energy utilized by the IoT nodes gets restored
+tributed with a uniform node density ρ. These nodes are                                                      through RF-energy harvesting. Moreover, excessive sensing of
+static in the spatial domain. Moreover, they are constrained                                                 environmental activities could lead to information loss in the
+to limited power and onboard storage. Moreover, a FANET                                                      IoT network. The total information loss in the IoT network
+comprising a group of UAVs is moving and hovering above                                                      ILtotal can be subdivided into (a) information loss due to
+the IoT network to collect and relay the processed data to                                                   limited on-board memory buffer (β) of the IoT nodes, and (b)
+the remote base station. The source UAV will accumulate the                                                  information loss during data relay from one UAV to another.
+processed data from a group of IoT nodes. Simultaneously,
+the IoT nodes will recharge through RF-energy harvesting.                                                                       ILtotal = ILβ + ILrelay                       (3)
+
+
+
+
+       Authorized licensed use limited to: UNIVERSITY COLLEGE CORK. Downloaded on May 21,2025 at 10:54:36 UTC from IEEE Xplore. Restrictions apply.
+   Here, ILtotal is the total information loss in the IoT                   various terminologies associated with the formulated MDP is
+network. Since the IoT nodes are uniformly distributed over                 discussed. Finally, the proposed RL algorithm is presented and
+the IoT network, the total amount of available information                  discussed.
+which can be collected by the UAV is βρπr2 , where r is
+the radius of the UAV coverage region [10], as illustrated                  A. MDP formulation for FANET-Assisted Data Aggregation
+in Figure 1. However, the channel disturbances and the time                    The limited onboard memory and power of the IoT nodes
+to collect data by the source UAV limits the actual amount                  could possibly lead to information loss in the network. FANET
+of data collected by the source UAV as Ruav tρπr2 . Ruav                    is utilized for data aggregation and transmission to the base
+is the rate of data accumulation from the IoT nodes. This                   station through a series of relay UAVs to solve this. In this
+results in loss of information which can be described as                    regard, the problem (P) is first reformulated as a Markov
+ILβ = (β − Ruav t)ρπr2 . Moreover, relaying data from                       Decision Process (MDP) to maximize the discounted rewards
+one UAV to another can also result in an information loss                   for the Reinforcement Learning (RL) agent(in this case, the
+component as                                                                source UAV). The MDP is generally represented over the tuple
+                            X                                               < S, A, R, P >. The sets S and A indicate the set of all
+               ILrelay =          (1 − pi )Ruav tρπr2                (4)    possible states of the environment and the actions that the RL
+                              i                                             agent in a particular state can perform. Moreover, the reward
+Here, pi is the successful data-packet transmission probability             R is earned by the RL agent for a particular (state, action)
+for the ith relay UAV. It must be noted that successive relaying            pair. P is the state transition probability.
+of data along a sequence of UAVs requires energy which                        1) State: The state for the RL-agent during a timeslot can be
+constitutes the total energy consumed in the network as                           defined as st =< ui (t); U t >. Here, U t is the set of all
+                                                                                  possible UAVs which can be used to relay the data packet
+           EC total = EC uav + EC relay + EC harvest                 (5)          accumulated by the source UAV during a timeslot.
+Here, EC uav is the amount of energy consumed by the UAV                      2) Action: For a given state st , the selection of the subse-
+in horizontal and vertical movements. The authors in [11]                         quent relay UAV is the action performed by the RL agent.
+have formulated an empirical formula to estimate the energy                       It can be defined as: at =< utij >. It must be noted that
+consumed by the UAV in different activities like movement,                        only one relay UAV can be selected out of all possible
+ascent, descent, and hovering. Moreover, EC relay is the total                    UAVs in set U t . Moreover, UAV selection is made to
+amount of energy consumed during the data packets’ relay                          maximize the net discounted reward for the source UAV.
+until it reaches                                                              3) Reward: The reward related with the ordered pair (st , at )
+              P the base station.
+                               2         2
+                                          It can be computed as
+                                                                                  is given as
+EC relay =        p  R
+                 i i uav  tρπr   ξ elec ij (t), where ξelec is the
+                                       d
+                                                                                                 
+amount of energy used in transmitting one data-packet from
+                                                                                                 rmax , when st+1 is base station
+                                                                                                 
+one UAV to another. As discussed earlier, the IoT nodes
+                                                                                   R(st , at ) = rmin , when no relay-UAV is available.
+harvest RF energy from the UAVs. The amount of UAV energy                                        
+                                                                                                   rs,d , otherwise.
+                                                                                                 
+utilized during energy harvesting (EC harvest ) is computed
+                                                                                                                                          (7)
+using the wireless power transmission scheme proposed by the
+                                                                                  where, rs,d is a multi-parameter reward function and can
+authors in article [6]. Hence the objective of joint minimization
+                                                                                  be defined as:
+of total energy consumption and information loss in the
+                                                                                                                              νs,d
+network can be mathematically formulated as follows:                                       rs,d = A × exp(−Ts,d ) + B × P
+                                                                                                                             s∈S νs,d
+  P:    arg min f (EC total , ILtotal )                            (6a)                                      i                            (8)
+                                                                                                           E
+        s.t.   xmin ≤ xui (t) ≤ xmax , ymin ≤ yui (t) ≤ ymax                                      +C × P init  i
+                                                                                                                    + D  × exp(−N  R )
+                                                                                                            i Einit
+                                                          (6b)
+        EC c ≤ EC harvest                                          (6c)          Here, Ts,d indicates the time delay between the generation
+                                                                                 of a data packet (at the source UAV) and its successful
+                      EC iuav
+                             
+        0 ≤ Πi 1 − i            ≤1                                 (6d)          delivery (at relay UAV) during the current timeslot.
+                      Einit                                                      Moreover, νs,d indicates the velocity of the relay UAV.
+        dij (t) ≤ Rt                                               (6e)          The total number of relay UAVs used till state st is
+                                                                                 represented as NR . It must be noted that the value of
+  Here, EC c is the total energy consumed by the IoT nodes.
+                                                                                 the coefficients A, B, C, and D get updated during each
+The constraint 6c ensures energy neutral operation [12]
+                                                                                 successive episodes such that A + B + C + D = 1.
+amongst the IoT nodes. Moreover, Eiinit is the residual energy
+                                                                                 Moreover, an additional penalizing award, known as
+of the ith UAV at the start of every timeslot.
+                                                                                 the living penalty, is allocated to the RL agent while
+    III. Q-L EARNING BASED DATA F ORWARDING IN I OT                              entering a new state to ensure timely learning of the RL
+                             N ETWORKS                                           environment.
+   In this section, we first reformulate the optimization problem             4) State Transition Probability: The RL-agent performs ac-
+into a Markov Decision Process (MDP). Subsequently, the                          tion at in the current state st . Subsequently, it arrives
+
+
+
+
+    Authorized licensed use limited to: UNIVERSITY COLLEGE CORK. Downloaded on May 21,2025 at 10:54:36 UTC from IEEE Xplore. Restrictions apply.
+     in the next state st+1 . The state transition probability                    This temporal difference in the q-values is used to update the
+     governs the successive traversal of the RL agent in                          q-value of the same (state, action) pair as
+     different states.
+                                                                                            Qt (st , at ) = Qt−1 (st , at ) + αT Dt (st , at )      (14)
+   An MDP is a mathematical framework designed to facilitate
+the functioning of the RL-Agent. To achieve its objective,
+the RL-Agent performs different actions in different states.                      Algorithm 1 : Q-Learning- based Data Forwarding Scheme
+The state-action policy governs these actions. Moreover, the                       1: Initialization: Total number of episodes (Emax ) = 1000, UAV
+actions are the outcomes of the logical decisions taken by the                        velocity (ν), Learning rate (α) = 0.2, Discount factor (γ) = 0.95,
+RL-Agent in different scenarios. Also, the decisions depend                           Exploration rate (ϵ) = 0.08
+upon the stochastic nature of the RL environment. These                            2: for episode = 1 to Emax do
+policies maximize the net discounted reward for the RL-Agent                       3:    Environment is reset, reward = 0, and NR = 0
+                                                                                   4:    Generate random trajectory ∀ui ∈ U t using Gauss-Markov
+in the environment. Let π indicate the policy governing the                              mobility model [13].
+aggregated data transmission via the relay UAVs. In a timeslot,                    5:    for step = 1 to Tmax do
+the RL-Agent is in state st and performs action at . Policy                        6:       Calculate: All possible relay UAVs using Equation 2 (U t ).
+πt governs this action and is denoted as: πt (st ) = at . The                      7:       if number of relays = ϕ then
+inherent stochastic behavior of the successive states can be                       8:          if st+1 is base station then
+                                                                                   9:             Update: R(st , at ) = rmax
+considered as a Markov Decision Process in association with                       10:          else
+the state transition probability as:                                              11:             Update: R(st , at ) = rmin
+             P(st+1 |st , πt (st )) =P(ui (t + 1)|ui (t))                         12:          end if
+                                                                            (9)   13:          goto: Step 3
+                                       · P(At+1 |ui (t))                          14:       else
+                                                                                  15:          Calculate: pe ∈ (0, 1]
+Moreover, the value of state st can be defined as                                 16:          if pe ≤ ϵ then
+                                                                                                  Choose random relay UAV from U t s.t. at = utij
+                                 X
+V(st ) = arg max(R(st , at ) + γ    P(st , at , st+1 ) · V(st+1 ))                17:
+              at                                                                  18:             Calculate: R(st , at ) using Equation 7.
+                                       st+1
+                                       |                   {z                }    19:          else
+                                       Expected value of future values of state   20:             Calculate: Q(st , at ) ∀ at = utij using Equation 12.
+                                                                 (10)             21:          end if
+The above-mentioned equation is the Bellman Equation. It’s                        22:          Update: NR = NR + 1
+                                                                                  23:       end if
+primary objective is to create a recursive relationship between
+                                                                                  24:       Update: β, Eiinit ∀ ui ∈ U t
+the different possible states in an environment. Here, γ ∈ (0, 1]                 25:    end for
+is the discount factor. Moreover, the merit of an action at                       26: end for
+performed by the RL-agent in state st is evaluated in terms of
+the q-value as                                                                       Here, α ∈ [0, 1] is the learning rate. The new q-value is
+                                                                                  ignored for α = 0, where as α = 1 ignores the previously
+                                X
+  Q(st , at ) = R(st , at ) + γ    P(st , at , st+1 ) · V(st+1 ) (11)
+                                st+1
+                                                                                  obtained q-value. Motivated with the above advancements
+                                |                   {z                 }          towards improving the learning of the agent, we propose a
+                                           Value of the next state
+                                                                                  novel learning scheme based upon the Q-Learning framework
+It must be noted that the value of state st is equal to the                       to achieve our objective.
+maximum q-value for a (state, action) pair in that state.
+Thus V(st ) = arg maxat Q(st , at ). Hence the generalized                        B. Q-Learning-Based Algorithm for the FANET-Assisted Data
+formulation of the q-value of a state as a recursive function                     Aggregation
+of q-values of future states can be denoted as                                       The limited onboard memory buffer of the low-powered
+                                                                                  IoT nodes leads to time-dependent information loss in the
+                                 X
+   Q(st , at ) = R(st , at ) + γ   P(st , at , st+1 )
+                                    st+1                                          IoT network. Moreover, the complex nature of the state,
+                                                                                  action, and observation spaces, along with the information
+                                           × arg max Q(st+1 , at+1 )
+                                                 at+1                             loss uncertainty, makes it tough for the RL agent to learn
+                                                                           (12)   about the environment. Hence, model-free and policy-based
+                                                                                  reinforcement learning (RL) learning technique is required for
+The stochastic nature of the environment may be responsible
+                                                                                  a smooth understanding of the RL environment. In this regard,
+for different q-values for the same (state, action) pair. This
+                                                                                  we propose a Q-Learning-based Data Forwarding Scheme
+change in the q-values results in gradual learning of the
+                                                                                  (QDFS) to choose a suitable sequence of relay UAVs between
+uncertain environment. This modification in the q-values for
+                                                                                  the source UAV and the base station. QDFS utilizes a more
+the same (state, action) pair over subsequent timeslots is
+                                                                                  robust and practical reward function for computing the reward
+known as the temporal difference and is denoted as
+                                                                                  gained by the RL agent for the different actions performed
+           T Dt (st , at ) = Qt (st , at ) − Qt−1 (st , at )               (13)   in subsequent states of the RL environment. The crucial
+                                                                                  parameters to be used in the proposed algorithm like the total
+                             | {z } |            {z       }
+                             Current q-value      Previous q-value
+
+
+
+
+     Authorized licensed use limited to: UNIVERSITY COLLEGE CORK. Downloaded on May 21,2025 at 10:54:36 UTC from IEEE Xplore. Restrictions apply.
+number of training episodes, UAV velocity (ν), environment                  quickly and efficiently using the proposed RL algorithm. The
+learning rate (α), discount factor (γ), and exploration rate                net discounted rewards are presented by varying the number
+(ϵ) are first initialized. Subsequently, the training phase of              of training episodes for the RL-Agent. It is observed that
+the RL agent is executed over several iterations. Based upon                training of the RL-agent for 200 episodes over the environment
+the different parameters of the relay UAVs, like time delay                 resulted in an approximate 4.89% and 12.05% increase in the
+for data-packet transmission, velocity, and residual energy,                rewards when compared with QMR and QTAR data forward-
+the RL agent selects the most appropriate relay UAV. The                    ing schemes, respectively. Similarly, the RL-agent recorded
+merit of this choice is computed in terms of the q-value. For               an approximate 6.34% and 15.11% respective improvement
+current (state, action) pair, the RL-agent receives a reward                in rewards for training over 500 episodes. Hence the proposed
+described as R(st , at ). In the proposed algorithm, the issue of           algorithm outperforms both the reference algorithms over the
+over-estimation of the q-values is handled using the temporal               episodes.
+difference of the q-values for the same (state, action) pair. In
+a nutshell, the major events executed during the each training                                                                     12
+episode can be summarized as: Data packet generation (at the
+source UAV or the RL-Agent) → Updation of list of relay
+
+
+
+
+                                                                               Reward achieved by RL agent
+                                                                                                                                   10
+UAVs (U t ) → Selection of the relay UAV → Transfer of data
+packet to the base station → Feedback of the q-values →                                                                             8
+Updation of the parameters of relay UAVs and IoT nodes.
+The pseudocode for the proposed RL algorithm is presented                                                                           6
+in Algorithm 1.
+                                                                                                                                    4
+               IV. P ERFORMANCE E VALUATION
+                                                                                                                                    2                                      QMR
+   In this section, the performance of the proposed data for-                                                                                                              QTAR
+warding scheme, QDFS, is evaluated with respect to other                                                                            0                                      Proposed Algorithm
+FANET-assisted data gathering algorithms [8], [9] given in                                                                               0   100     200     300      400     500   600    700
+the literature. A rechargeable IoT network is considered                                                                                                         Episodes
+wherein the IoT nodes are distributed uniformly in an area of
+1500 × 1500 m2 . The energy consumption of the IoT nodes                    Fig. 2: Convergence results of different RL-algorithms for
+is computed using the power consumption model presented in                  FANET-aided data forwarding in IoT Networks.
+[14]. Moreover, the value of the different parameters crucial
+for training the RL Agent is enumerated in Table I. Moreover,                  It must be noted that rapid delivery of the generated data
+we have incorporated the Gauss-Markov mobility model [13]                   packet is crucial for minimizing information loss. Delay in
+for generating random trajectory ∀ ui ∈ U t . This mobility                 receiving the information could result in wrong decisions in
+model defines a random speed and direction for every relay                  critical situations. Thorough learning of the RL environment
+UAV at each timeslot. The speed is chosen in the range                      could ensure the timely arrival of the generated data packets
+between 0 to ν, where ν is the maximum permissible UAV                      at the base station. In this regard, we computed the number
+velocity. The proposed Q-Learning algorithm is implemented                  of successful delivery of the data packets at the base station
+in python. Several predefined libraries are utilized via cloud-             over different episodes. The results are presented in Figure
+based support for the smooth execution of the proposed
+algorithm. The net discounted rewards earned by the RL agent
+                                                                                                                                   300
+                                                                                Number of data packets delivered to base station
+
+
+
+
+TABLE I: Simulation parameters for performance evaluation
+                                                                                                                                   250
+     Parameter                  Value
+     Node Distribution          Uniform
+     Network Dimension          1500 × 1500                                                                                        200
+     UAV velocity (ν)           10 − 20 m/sec
+     Learning Rate (α)          0.2                                                                                                150
+     Discount Factor (γ)        0.95
+     Exploration Rate (ϵ)       0.08
+     Mobility Model             Gauss-Markov mobility model [13]
+                                                                                                                                   100
+     Total number of episodes   1000
+     Time per episode           0.15 sec                                                                                            50                                     QMR
+                                                                                                                                                                           QTAR
+(here, the source UAV) is first computed using all three RL                                                                          0                                     Proposed Algorithm
+algorithms. The results are presented in Figure 2. It is observed                                                                        0     100         200       300      400    500
+that the proposed algorithm’s convergence rate is better than                                                                                                    Episodes
+Q-learning-based data forwarding schemes, QMR and QTAR.
+                                                                            Fig. 3: Variation in the number of data packets delivered
+Hence it is clear that the RL-Agent learns the environment
+                                                                            successfully at the base station for different training episodes.
+
+
+
+    Authorized licensed use limited to: UNIVERSITY COLLEGE CORK. Downloaded on May 21,2025 at 10:54:36 UTC from IEEE Xplore. Restrictions apply.
+                                                                                                 (here, the source UAV) in learning the RL environment.
+                         0.8
+                                                                                                 Moreover, the performance of the proposed RL algorithm is
+                                                                                                 compared with other RL-based data routing algorithms given
+                         0.7
+                                                                                                 in the literature. The RL agent trained using the proposed data
+ Packet delivery ratio
+
+
+
+                         0.6
+                                                                                                 forwarding scheme showed more promising results in terms
+                                                                                                 of net discounted reward when compared to other algorithms.
+                         0.5                                                                     Moreover, the number of packets successfully received at the
+                                                                                                 base station, as well as the packet delivery ratio, also improved
+                         0.4                                                                     with the usage of the proposed data forwarding scheme. The
+                                                                                                 results motivate the use of the proposed scheme in self-
+                         0.3                                    QMR                              sustaining IoT networks. Encouraged by the current results, we
+                                                                QTAR                             plan to extend this work by incorporating the computational
+                         0.2                                    Proposed Algorithm               capabilities of deep neural networks in FANET-assisted data
+                                                                                                 accumulation in rechargeable IoT networks.
+                               10         12         14         16         18          20
+                                                     UAV Velocity                                                              R EFERENCES
+                                                                                                  [1] A. Al-Fuqaha, M. Guizani, M. Mohammadi, M. Aledhari, and
+Fig. 4: Variation in packet delivery ratio (PDR) for different                                        M. Ayyash, “Internet of things: A survey on enabling technologies,
+UAV velocity (ν) in IoT networks.                                                                     protocols, and applications,” IEEE communications surveys & tutorials,
+                                                                                                      vol. 17, no. 4, pp. 2347–2376, 2015.
+                                                                                                  [2] M. M. Alam and S. Moh, “Survey on q-learning-based position-aware
+                                                                                                      routing protocols in flying ad hoc networks,” Electronics, vol. 11, no. 7,
+3. For this analysis, the same data packets were generated                                            p. 1099, 2022.
+and transmitted from the UAV source to the base station.                                          [3] C.-Y. Chong and S. P. Kumar, “Sensor networks: evolution, opportu-
+It is observed that the proposed QDFS schemes efficiently                                             nities, and challenges,” Proceedings of the IEEE, vol. 91, no. 8, pp.
+                                                                                                      1247–1256, 2003.
+route approximately 16.25% and 12.05% more data packets                                           [4] A. Singh, S. Redhu, and R. M. Hegde, “Context-aware rf-energy
+in a span of 200 episodes as compared to QMR and QTAR                                                 harvesting for iot networks,” in 2021 IEEE 7th World Forum on Internet
+schemes. This illustrates the supremacy of QDFS in mini-                                              of Things (WF-IoT). IEEE, 2021, pp. 77–82.
+                                                                                                  [5] S. Goudarzi, N. Kama, M. H. Anisi, S. Zeadally, and S. Mumtaz,
+mizing information loss in rechargeable IoT networks. The                                             “Data collection using unmanned aerial vehicles for internet of things
+velocity of the relay UAVs plays a crucial role in computing                                          platforms,” Computers & Electrical Engineering, vol. 75, pp. 1–15,
+the cumulative reward earned by the RL-Agent over the                                                 2019.
+                                                                                                  [6] A. Singh, S. Redhu, and R. M. Hegde, “Energy-efficient uav trajectory
+different episodes. Moreover, the successful delivery of the                                          planning in rechargeable iot networks,” in 2022 IEEE International Con-
+data packets is also subject to the velocity of the relay UAVs.                                       ference on Signal Processing and Communications (SPCOM). IEEE,
+In this regard, we have computed the packet delivery ratio                                            2022, pp. 1–5.
+                                                                                                  [7] D. S. Lakew, U. Sa’ad, N.-N. Dao, W. Na, and S. Cho, “Routing in flying
+(PDR) over different velocities of the relay UAVs. PDR is                                             ad hoc networks: A comprehensive survey,” IEEE Communications
+defined as the ratio between the total number of data packets                                         Surveys & Tutorials, vol. 22, no. 2, pp. 1071–1120, 2020.
+successfully delivered at the base station to the total number                                    [8] J. Liu, Q. Wang, C. He, K. Jaffrès-Runser, Y. Xu, Z. Li, and Y. Xu,
+                                                                                                      “Qmr: Q-learning based multi-objective optimization routing protocol
+of data packets generated during the simulation. Moreover, for                                        for flying ad hoc networks,” Computer Communications, vol. 150, pp.
+this analysis, the velocity of relay UAVs (ν) is varied from                                          304–316, 2020.
+10 - 20 m/sec in step size of 1 m/sec. The obtained results                                       [9] M. Y. Arafat and S. Moh, “A q-learning-based topology-aware routing
+                                                                                                      protocol for flying ad hoc networks,” IEEE Internet of Things Journal,
+are presented in Figure 4. With the increase in the velocity                                          vol. 9, no. 3, pp. 1985–2000, 2021.
+of the relay UAVs, there is a reduction in the travel time of                                    [10] N. Babu, K. Ntougias, C. B. Papadias, and P. Popovski, “Energy efficient
+data packets, leading to a lower number of packets getting                                            altitude optimization of an aerial access point,” in 2020 IEEE 31st
+                                                                                                      Annual International Symposium on Personal, Indoor and Mobile Radio
+lost. This further minimizes the information loss in the IoT                                          Communications. IEEE, 2020, pp. 1–7.
+network.                                                                                         [11] H. V. Abeywickrama, B. A. Jayawickrama, Y. He, and E. Dutkiewicz,
+                                                                                                      “Comprehensive energy consumption model for unmanned aerial vehi-
+                                               V. C ONCLUSION                                         cles, based on empirical studies of battery performance,” IEEE access,
+                                                                                                      vol. 6, pp. 58 383–58 394, 2018.
+   In this work, a Q-Learning-based data forwarding scheme                                       [12] M. M. Sandhu, K. Geissdoerfer, S. Khalifa, R. Jurdak, M. Portmann,
+is investigated to relay data packets between source and                                              and B. Kusy, “Towards energy positive sensing using kinetic energy
+                                                                                                      harvesters,” in 2020 IEEE International Conference on Pervasive Com-
+destination efficiently (here, base station). The optimization                                        puting and Communications (PerCom). IEEE, 2020, pp. 1–10.
+problem was first formulated to minimize the total UAV                                           [13] D. Korneev, A. Leonov, and G. Litvinov, “Estimation of mini-uavs
+energy consumption and information loss in the IoT network.                                           network parameters for search and rescue operation scenario with gauss-
+                                                                                                      markov mobility model,” in 2018Systems of Signal Synchronization,
+Subsequently, the optimization problem was reformulated as                                            Generating and Processing in Telecommunications (SYNCHROINFO).
+an MDP. Moreover, an RL algorithm was proposed to provide                                             IEEE, 2018, pp. 1–7.
+intelligence to the relay UAVs for smooth data forwarding                                        [14] J.-S. Leu, T.-H. Chiang, M.-C. Yu, and K.-W. Su, “Energy efficient
+                                                                                                      clustering scheme for prolonging the lifetime of wireless sensor network
+in the IoT network. A multi-parameter-based reward function                                           with isolated nodes,” IEEE communications letters, vol. 19, no. 2, pp.
+is also developed to assess the performance of the RL agent                                           259–262, 2014.
+
+
+
+
+                         Authorized licensed use limited to: UNIVERSITY COLLEGE CORK. Downloaded on May 21,2025 at 10:54:36 UTC from IEEE Xplore. Restrictions apply.
+
