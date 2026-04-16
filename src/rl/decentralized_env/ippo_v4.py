@@ -9,6 +9,8 @@ import torch.nn as nn
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecNormalize
 from stable_baselines3.common.callbacks import CheckpointCallback, BaseCallback
 from stable_baselines3.common.monitor import Monitor
+import wandb
+from wandb.integration.sb3 import WandbCallback
 
 # Ensure we can import from src
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -217,6 +219,8 @@ def parse_args():
     parser.add_argument("--max-steps",  type=int,   default=500,         help="Max steps per episode")
     parser.add_argument("--log-freq",   type=int,   default=1000,        help="Log to TensorBoard every N steps (default 1000 → ~100 points per 100k steps)")
     parser.add_argument("--save-freq",  type=int,   default=50_000,      help="Save checkpoint every N steps")
+    parser.add_argument("--wandb",      type=str_to_bool, default=False, help="Enable WandB logging")
+    parser.add_argument("--wandb-project", type=str, default="MARL-mark-I", help="WandB project name")
     return parser.parse_args()
 
 def main():
@@ -257,6 +261,18 @@ def main():
     print(f"\n✓ Environment initialized (V4)")
     print(f"  Agents (Parallel Envs): {env.num_envs}")
     print(f"  Device: {device}")
+
+    # WandB Initialization
+    run_name = f"ippo_v4_{args.drones}x{args.nodes}_{int(time.time())}"
+    if args.wandb:
+        wandb.init(
+            project=args.wandb_project,
+            name=run_name,
+            config=vars(args),
+            sync_tensorboard=True,
+            monitor_gym=True,
+            save_code=True,
+        )
     
     # 2. Train PPO with better hyperparameters
     from stable_baselines3 import PPO
@@ -297,17 +313,21 @@ def main():
 
     # Step-level high-frequency logging (NEW)
     step_metrics_callback = StepLevelMetricsCallback(
-        env_adapter=env,
+        env_adapter=adapter,
         log_freq=args.log_freq,
         verbose=0,
     )
+
+    callbacks = [checkpoint_callback, metrics_callback, step_metrics_callback]
+    if args.wandb:
+        callbacks.append(WandbCallback(verbose=2, gradient_save_freq=1000))
 
     print(f"  Log frequency : every {args.log_freq} steps (~{args.timesteps // args.log_freq} points total)")
     
     print("\n✓ Model initialized")
     print("  Policy: MlpPolicy [256, 256, 128]")
-    print("  Learning Rate: 3e-4")
-    print("  Batch Size:", 64 * args.drones)
+    print("  Learning Rate: 1e-4")
+    print("  Batch Size: 2048")
     
     print("\n" + "="*60)
     print("Starting training...")
@@ -316,7 +336,7 @@ def main():
     try:
         model.learn(
             total_timesteps=args.timesteps,
-            callback=[checkpoint_callback, metrics_callback, step_metrics_callback],
+            callback=callbacks,
             progress_bar=True,
             log_interval=1
         )

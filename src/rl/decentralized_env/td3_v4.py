@@ -10,6 +10,8 @@ from stable_baselines3 import TD3
 from stable_baselines3.common.noise import NormalActionNoise
 from stable_baselines3.common.callbacks import CheckpointCallback, BaseCallback
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+import wandb
+from wandb.integration.sb3 import WandbCallback
 
 # Ensure we can import from src
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -140,6 +142,13 @@ class StepLevelMetricsCallback(BaseCallback):
         return True
 
 
+def str_to_bool(value):
+    if isinstance(value, bool):
+        return value
+    if value.lower() in ('yes', 'true', 't', 'y', '1'):
+        return True
+    return False
+
 def parse_args():
     parser = argparse.ArgumentParser(description="TD3 for Decentralized UAV - V4")
     parser.add_argument("--drones",    type=int,   default=5)
@@ -150,6 +159,8 @@ def parse_args():
     parser.add_argument("--max-steps", type=int,   default=1200)
     parser.add_argument("--log-freq",  type=int,   default=1000, help="TensorBoard log every N steps")
     parser.add_argument("--save-freq", type=int,   default=50_000, help="Checkpoint every N steps")
+    parser.add_argument("--wandb",      type=str_to_bool, default=False, help="Enable WandB logging")
+    parser.add_argument("--wandb-project", type=str, default="MARL-mark-I", help="WandB project name")
     return parser.parse_args()
 
 def main():
@@ -203,6 +214,18 @@ def main():
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
     print(f"  Using device: {device}")
 
+    # WandB Initialization
+    run_name = f"td3_v4_{args.drones}x{args.nodes}_{int(time.time())}"
+    if args.wandb:
+        wandb.init(
+            project=args.wandb_project,
+            name=run_name,
+            config=vars(args),
+            sync_tensorboard=True,
+            monitor_gym=True,
+            save_code=True,
+        )
+
     model = TD3(
         "MlpPolicy",
         env_wrapped,
@@ -232,6 +255,11 @@ def main():
     )
     metrics_callback      = EnhancedMetricsCallback(env=env, verbose=1)
     step_metrics_callback = StepLevelMetricsCallback(env_adapter=env, log_freq=args.log_freq, verbose=0)
+    
+    callbacks = [checkpoint_callback, metrics_callback, step_metrics_callback]
+    if args.wandb:
+        callbacks.append(WandbCallback(verbose=2, gradient_save_freq=1000))
+
     print(f"  Log frequency : every {args.log_freq} steps (~{args.timesteps // args.log_freq} points total)")
 
     print("\n✓ TD3 Model initialised")
@@ -248,7 +276,7 @@ def main():
     try:
         model.learn(
             total_timesteps=args.timesteps,
-            callback=[checkpoint_callback, metrics_callback, step_metrics_callback],
+            callback=callbacks,
             log_interval=10,
             progress_bar=True,
         )

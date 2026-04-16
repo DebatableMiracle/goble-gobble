@@ -18,6 +18,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 import gymnasium as gym
+import wandb
+from wandb.integration.sb3 import WandbCallback
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize, VecEnvWrapper
 from stable_baselines3.common.callbacks import CheckpointCallback, BaseCallback
@@ -137,6 +139,8 @@ def main():
     parser.add_argument('--timesteps', type=int, default=10_000_000)
     parser.add_argument('--log-dir', type=str, default='models/mappo_v5_butter')
     parser.add_argument('--attention', type=str_to_bool, default=False)
+    parser.add_argument('--wandb', type=str_to_bool, default=False, help="Enable WandB logging")
+    parser.add_argument('--wandb-project', type=str, default="MARL-mark-I", help="WandB project name")
     args = parser.parse_args()
 
     os.makedirs(args.log_dir, exist_ok=True)
@@ -159,6 +163,18 @@ def main():
     
     # Butter curves: Critical Reward Normalization
     env = VecNormalize(env, norm_obs=False, norm_reward=True, clip_reward=10.0)
+
+    # WandB Initialization
+    run_name = f"mappo_v5_{int(time.time())}"
+    if args.wandb:
+        wandb.init(
+            project=args.wandb_project,
+            name=run_name,
+            config=vars(args),
+            sync_tensorboard=True,
+            monitor_gym=True,
+            save_code=True,
+        )
 
     print(f"✓ Total parallel agents: {env.num_envs}")
     
@@ -186,9 +202,13 @@ def main():
 
     checkpoint_cb = CheckpointCallback(save_freq=100_000, save_path=args.log_dir, name_prefix="v5_butter")
     metrics_cb = EnhancedMetricsCallback(env=env, verbose=1)
+    
+    callbacks = [checkpoint_cb, metrics_cb]
+    if args.wandb:
+        callbacks.append(WandbCallback(verbose=2, gradient_save_freq=1000))
 
     print("\nStarting Training (Extreme Performance Mode)...")
-    model.learn(total_timesteps=args.timesteps, callback=[checkpoint_cb, metrics_cb], progress_bar=True)
+    model.learn(total_timesteps=args.timesteps, callback=callbacks, progress_bar=True)
     
     model.save(os.path.join(args.log_dir, "mappo_v5_butter_final"))
     env.save(os.path.join(args.log_dir, "vecnormalize.pkl"))

@@ -39,6 +39,8 @@ import gymnasium as gym
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 from stable_baselines3.common.vec_env import VecNormalize
+import wandb
+from wandb.integration.sb3 import WandbCallback
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 if PROJECT_ROOT not in sys.path:
@@ -231,6 +233,11 @@ def linear_schedule(initial_lr: float):
 # Arg parser
 # ---------------------------------------------------------------------------
 
+def str_to_bool(value):
+    if isinstance(value, bool): return value
+    if value.lower() in ('yes', 'true', 't', 'y', '1'): return True
+    return False
+
 def parse_args():
     p = argparse.ArgumentParser(description="MAPPO V4 — Multi-Agent PPO with VecNormalize")
     p.add_argument("--drones",      type=int,   default=5)
@@ -246,6 +253,8 @@ def parse_args():
     p.add_argument("--log-freq",    type=int,   default=1000,  help="TensorBoard step log interval")
     p.add_argument("--save-freq",   type=int,   default=50_000)
     p.add_argument("--no-lr-decay", action="store_true", help="Disable linear LR decay")
+    p.add_argument("--wandb",       type=str_to_bool, default=False, help="Enable WandB logging")
+    p.add_argument("--wandb-project", type=str, default="MARL-mark-I", help="WandB project name")
     return p.parse_args()
 
 
@@ -312,6 +321,24 @@ def main():
     lr = args.learning_rate if args.no_lr_decay else linear_schedule(args.learning_rate)
 
     # ----------------------------------------------------------------
+    # WandB Initialization (Server-Safe)
+    # ----------------------------------------------------------------
+    run_name = f"mappo_v4_{args.drones}x{args.nodes}_{int(time.time())}"
+    if args.wandb:
+        # Check if WANDB_API_KEY is in environment to avoid interactive login
+        if "WANDB_API_KEY" not in os.environ:
+            print("⚠ Warning: WANDB_API_KEY not found in environment. On a server, please run 'export WANDB_API_KEY=...' first.")
+        
+        wandb.init(
+            project=args.wandb_project,
+            name=run_name,
+            config=vars(args),
+            sync_tensorboard=True,  # Automatically sync all tensorboard records
+            monitor_gym=True,
+            save_code=True,
+        )
+
+    # ----------------------------------------------------------------
     # PPO (MAPPO configuration)
     # ----------------------------------------------------------------
     model = PPO(
@@ -346,18 +373,27 @@ def main():
     # ----------------------------------------------------------------
     # Callbacks
     # ----------------------------------------------------------------
-    checkpoint_cb = CheckpointCallback(
-        save_freq=args.save_freq,
-        save_path=args.log_dir,
-        name_prefix=f"mappo_v4_{args.drones}x{args.nodes}",
-        save_vecnormalize=True,
-    )
-    episode_cb = EnhancedMetricsCallback(env=adapter, verbose=1)
-    step_cb    = StepLevelMetricsCallback(
-        env_adapter=adapter,
-        log_freq=args.log_freq,
-        verbose=0,
-    )
+    callbacks = [
+        CheckpointCallback(
+            save_freq=args.save_freq,
+            save_path=args.log_dir,
+            name_prefix=f"mappo_v4_{args.drones}x{args.nodes}",
+            save_vecnormalize=True,
+        ),
+        EnhancedMetricsCallback(env=adapter, verbose=1),
+        StepLevelMetricsCallback(
+            env_adapter=adapter,
+            log_freq=args.log_freq,
+            verbose=0,
+        )
+    ]
+
+    if args.wandb:
+        callbacks.append(WandbCallback(
+            verbose=2,
+            gradient_save_freq=1000,
+            model_save_path=os.path.join(args.log_dir, "wandb_models"),
+        ))
 
     print(f"  Log frequency : every {args.log_freq} steps  (~{args.timesteps // args.log_freq} TensorBoard points)")
     print()
